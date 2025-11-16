@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chain Reaction - Match 3 Puzzle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        #gameTitle {
+            font-size: 48px;
+            font-weight: bold;
+            text-align: center;
+            background: linear-gradient(90deg, #FF4500, #1E90FF, #32CD32, #9370DB);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            margin-bottom: 10px;
+        }
+
+        #gameStats {
+            display: flex;
+            gap: 40px;
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #b8b8b8;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 28px;
+        }
+
+        #gameCanvas {
+            border: 3px solid rgba(22, 244, 208, 0.5);
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(22, 244, 208, 0.3);
+            background: #0a0a15;
+            cursor: pointer;
+        }
+
+        #objective {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            font-size: 18px;
+        }
+
+        #powerUps {
+            display: flex;
+            gap: 15px;
+        }
+
+        .powerup-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .powerup-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: #16f4d0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(22, 244, 208, 0.3);
+        }
+
+        .powerup-btn:active {
+            transform: translateY(0);
+        }
+
+        #levelComplete {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 50px;
+            border-radius: 20px;
+            border: 3px solid #16f4d0;
+            text-align: center;
+            display: none;
+            z-index: 1000;
+            min-width: 400px;
+        }
+
+        #levelComplete h2 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            color: #16f4d0;
+        }
+
+        #levelComplete .stars {
+            font-size: 60px;
+            margin: 20px 0;
+        }
+
+        #levelComplete button {
+            background: linear-gradient(135deg, #16f4d0, #1E90FF);
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        #levelComplete button:hover {
+            transform: scale(1.05);
+        }
+
+        .compound-legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        #tutorial {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            border: 3px solid #16f4d0;
+            text-align: center;
+            z-index: 1000;
+            max-width: 600px;
+        }
+
+        #tutorial h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #16f4d0;
+        }
+
+        #tutorial p {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        #tutorial button {
+            background: linear-gradient(135deg, #16f4d0, #1E90FF);
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        #tutorial button:hover {
+            transform: scale(1.05);
+        }
+
+        .tutorial-compounds {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .tutorial-compound {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tutorial-compound strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .tutorial-compound small {
+            color: #b8b8b8;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1 id="gameTitle">CHAIN REACTION</h1>
+
+        <div id="gameStats">
+            <div class="stat">
+                <span class="stat-label">Level</span>
+                <span class="stat-value" id="levelNumber">1</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Moves</span>
+                <span class="stat-value" id="movesLeft">30</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Score</span>
+                <span class="stat-value" id="score">0</span>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas" width="640" height="640"></canvas>
+
+        <div id="objective">
+            <strong>Objective:</strong> <span id="objectiveText">Score 5000 points</span>
+        </div>
+
+        <div class="compound-legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #FF4500; box-shadow: 0 0 10px #FF4500;"></div>
+                <span>RDX - Line Clear</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #1E90FF; box-shadow: 0 0 10px #1E90FF;"></div>
+                <span>HMX - Shockwave</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #32CD32; box-shadow: 0 0 10px #32CD32;"></div>
+                <span>NTO - Multiplier</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #9370DB; box-shadow: 0 0 10px #9370DB;"></div>
+                <span>MCX - Transform</span>
+            </div>
+        </div>
+
+        <div id="powerUps">
+            <button class="powerup-btn" onclick="game.useHammer()">🔨 Hammer (3)</button>
+            <button class="powerup-btn" onclick="game.useShuffle()">🔀 Shuffle (1)</button>
+        </div>
+    </div>
+
+    <div id="levelComplete">
+        <h2>Level Complete!</h2>
+        <div class="stars" id="starsEarned">⭐⭐⭐</div>
+        <p style="font-size: 24px; margin: 20px 0;">Score: <span id="finalScore">0</span></p>
+        <button onclick="game.nextLevel()">Next Level</button>
+    </div>
+
+    <div id="tutorial">
+        <h2>Welcome to Chain Reaction!</h2>
+        <p>Match 3 or more compounds to create chain reactions. Each compound type has unique abilities:</p>
+        <div class="tutorial-compounds">
+            <div class="tutorial-compound" style="border-color: #FF4500;">
+                <strong style="color: #FF4500;">🔴 RDX (Red)</strong>
+                <small>Match 4: Creates line clear<br>Match 5: Cross pattern</small>
+            </div>
+            <div class="tutorial-compound" style="border-color: #1E90FF;">
+                <strong style="color: #1E90FF;">🔵 HMX (Blue)</strong>
+                <small>Match 3: Triggers adjacent<br>Match 4: Expanding shockwave</small>
+            </div>
+            <div class="tutorial-compound" style="border-color: #32CD32;">
+                <strong style="color: #32CD32;">🟢 NTO (Green)</strong>
+                <small>Match 3: 2x score multiplier<br>Match 4: 3x multiplier</small>
+            </div>
+            <div class="tutorial-compound" style="border-color: #9370DB;">
+                <strong style="color: #9370DB;">🟣 MCX (Purple)</strong>
+                <small>Match 3: Transforms adjacent<br>Match 4: Transforms all adjacent</small>
+            </div>
+        </div>
+        <p><strong>Swipe or click and drag to swap adjacent compounds!</strong></p>
+        <button onclick="game.closeTutorial()">Start Playing!</button>
+    </div>
+
+    <script>
+        class ChainReactionGame {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.gridSize = 8;
+                this.cellSize = 80;
+                this.grid = [];
+                this.particles = [];
+                this.animations = [];
+
+                // Compound types
+                this.compoundTypes = {
+                    RDX: { name: 'RDX', color: '#FF4500', glow: '#FF8C00' },
+                    HMX: { name: 'HMX', color: '#1E90FF', glow: '#00CED1' },
+                    NTO: { name: 'NTO', color: '#32CD32', glow: '#9ACD32' },
+                    MCX: { name: 'MCX', color: '#9370DB', glow: '#DA70D6' }
+                };
+
+                // Game state
+                this.score = 0;
+                this.moves = 30;
+                this.level = 1;
+                this.selectedCell = null;
+                this.isAnimating = false;
+                this.scoreMultiplier = 1;
+                this.multiplierMoves = 0;
+                this.hammerUses = 3;
+                this.shuffleUses = 1;
+                this.comboCount = 0;
+
+                // Level objectives
+                this.objective = {
+                    type: 'score',
+                    target: 5000,
+                    current: 0
+                };
+
+                // Input handling
+                this.mouseDown = false;
+                this.dragStart = null;
+
+                this.initializeGame();
+                this.setupEventListeners();
+                this.gameLoop();
+            }
+
+            initializeGame() {
+                // Create grid
+                this.grid = [];
+                for (let row = 0; row < this.gridSize; row++) {
+                    this.grid[row] = [];
+                    for (let col = 0; col < this.gridSize; col++) {
+                        this.grid[row][col] = this.createRandomCompound(row, col);
+                    }
+                }
+
+                // Ensure no initial matches
+                while (this.findMatches().length > 0) {
+                    for (let row = 0; row < this.gridSize; row++) {
+                        for (let col = 0; col < this.gridSize; col++) {
+                            this.grid[row][col] = this.createRandomCompound(row, col);
+                        }
+                    }
+                }
+
+                this.updateUI();
+            }
+
+            createRandomCompound(row, col) {
+                const types = Object.keys(this.compoundTypes);
+                const type = types[Math.floor(Math.random() * types.length)];
+                return {
+                    type: type,
+                    row: row,
+                    col: col,
+                    x: col * this.cellSize,
+                    y: row * this.cellSize,
+                    targetX: col * this.cellSize,
+                    targetY: row * this.cellSize,
+                    scale: 1,
+                    alpha: 1,
+                    pulsePhase: Math.random() * Math.PI * 2
+                };
+            }
+
+            setupEventListeners() {
+                this.canvas.addEventListener('mousedown', (e) => this.handleMouseDown(e));
+                this.canvas.addEventListener('mousemove', (e) => this.handleMouseMove(e));
+                this.canvas.addEventListener('mouseup', (e) => this.handleMouseUp(e));
+                this.canvas.addEventListener('mouseleave', (e) => this.handleMouseUp(e));
+
+                // Touch support
+                this.canvas.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    const mouseEvent = new MouseEvent('mousedown', {
+                        clientX: touch.clientX,
+                        clientY: touch.clientY
+                    });
+                    this.canvas.dispatchEvent(mouseEvent);
+                });
+
+                this.canvas.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    const mouseEvent = new MouseEvent('mousemove', {
+                        clientX: touch.clientX,
+                        clientY: touch.clientY
+                    });
+                    this.canvas.dispatchEvent(mouseEvent);
+                });
+
+                this.canvas.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    const mouseEvent = new MouseEvent('mouseup', {});
+                    this.canvas.dispatchEvent(mouseEvent);
+                });
+            }
+
+            handleMouseDown(e) {
+                if (this.isAnimating) return;
+
+                const rect = this.canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const col = Math.floor(x / this.cellSize);
+                const row = Math.floor(y / this.cellSize);
+
+                if (row >= 0 && row < this.gridSize && col >= 0 && col < this.gridSize) {
+                    this.mouseDown = true;
+                    this.dragStart = { row, col };
+                    this.selectedCell = { row, col };
+                }
+            }
+
+            handleMouseMove(e) {
+                if (!this.mouseDown || !this.dragStart || this.isAnimating) return;
+
+                const rect = this.canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const col = Math.floor(x / this.cellSize);
+                const row = Math.floor(y / this.cellSize);
+
+                if (row >= 0 && row < this.gridSize && col >= 0 && col < this.gridSize) {
+                    const rowDiff = row - this.dragStart.row;
+                    const colDiff = col - this.dragStart.col;
+
+                    // Only swap if adjacent
+                    if ((Math.abs(rowDiff) === 1 && colDiff === 0) ||
+                        (Math.abs(colDiff) === 1 && rowDiff === 0)) {
+                        this.attemptSwap(this.dragStart, { row, col });
+                        this.mouseDown = false;
+                        this.dragStart = null;
+                        this.selectedCell = null;
+                    }
+                }
+            }
+
+            handleMouseUp(e) {
+                this.mouseDown = false;
+                this.dragStart = null;
+                this.selectedCell = null;
+            }
+
+            async attemptSwap(cell1, cell2) {
+                if (this.isAnimating) return;
+
+                this.isAnimating = true;
+
+                // Swap in grid
+                const temp = this.grid[cell1.row][cell1.col];
+                this.grid[cell1.row][cell1.col] = this.grid[cell2.row][cell2.col];
+                this.grid[cell2.row][cell2.col] = temp;
+
+                // Update positions
+                this.grid[cell1.row][cell1.col].row = cell1.row;
+                this.grid[cell1.row][cell1.col].col = cell1.col;
+                this.grid[cell2.row][cell2.col].row = cell2.row;
+                this.grid[cell2.row][cell2.col].col = cell2.col;
+
+                // Animate swap
+                await this.animateSwap(cell1, cell2);
+
+                // Check for matches
+                const matches = this.findMatches();
+
+                if (matches.length === 0) {
+                    // No match, swap back
+                    const temp2 = this.grid[cell1.row][cell1.col];
+                    this.grid[cell1.row][cell1.col] = this.grid[cell2.row][cell2.col];
+                    this.grid[cell2.row][cell2.col] = temp2;
+
+                    this.grid[cell1.row][cell1.col].row = cell1.row;
+                    this.grid[cell1.row][cell1.col].col = cell1.col;
+                    this.grid[cell2.row][cell2.col].row = cell2.row;
+                    this.grid[cell2.row][cell2.col].col = cell2.col;
+
+                    await this.animateSwap(cell1, cell2);
+                    this.isAnimating = false;
+                } else {
+                    // Valid match!
+                    this.moves--;
+                    this.updateUI();
+                    await this.processMatches();
+                    this.checkGameEnd();
+                    this.isAnimating = false;
+                }
+            }
+
+            async animateSwap(cell1, cell2) {
+                const compound1 = this.grid[cell1.row][cell1.col];
+                const compound2 = this.grid[cell2.row][cell2.col];
+
+                const startX1 = cell1.col * this.cellSize;
+                const startY1 = cell1.row * this.cellSize;
+                const startX2 = cell2.col * this.cellSize;
+                const startY2 = cell2.row * this.cellSize;
+
+                const endX1 = cell2.col * this.cellSize;
+                const endY1 = cell2.row * this.cellSize;
+                const endX2 = cell1.col * this.cellSize;
+                const endY2 = cell1.row * this.cellSize;
+
+                const duration = 200;
+                const startTime = Date.now();
+
+                return new Promise(resolve => {
+                    const animate = () => {
+                        const elapsed = Date.now() - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = this.easeInOutQuad(progress);
+
+                        compound1.x = startX1 + (endX1 - startX1) * eased;
+                        compound1.y = startY1 + (endY1 - startY1) * eased;
+                        compound2.x = startX2 + (endX2 - startX2) * eased;
+                        compound2.y = startY2 + (endY2 - startY2) * eased;
+
+                        if (progress < 1) {
+                            requestAnimationFrame(animate);
+                        } else {
+                            compound1.x = endX1;
+                            compound1.y = endY1;
+                            compound2.x = endX2;
+                            compound2.y = endY2;
+                            compound1.targetX = endX1;
+                            compound1.targetY = endY1;
+                            compound2.targetX = endX2;
+                            compound2.targetY = endY2;
+                            resolve();
+                        }
+                    };
+                    animate();
+                });
+            }
+
+            findMatches() {
+                const matches = [];
+                const matched = new Set();
+
+                // Check horizontal matches
+                for (let row = 0; row < this.gridSize; row++) {
+                    for (let col = 0; col < this.gridSize - 2; col++) {
+                        const type = this.grid[row][col].type;
+                        let count = 1;
+                        let matchCells = [{ row, col }];
+
+                        for (let k = col + 1; k < this.gridSize; k++) {
+                            if (this.grid[row][k].type === type) {
+                                count++;
+                                matchCells.push({ row, col: k });
+                            } else {
+                                break;
+                            }
+                        }
+
+                        if (count >= 3) {
+                            matches.push({
+                                cells: matchCells,
+                                type: type,
+                                size: count,
+                                direction: 'horizontal'
+                            });
+                            matchCells.forEach(cell => matched.add(`${cell.row},${cell.col}`));
+                        }
+                    }
+                }
+
+                // Check vertical matches
+                for (let col = 0; col < this.gridSize; col++) {
+                    for (let row = 0; row < this.gridSize - 2; row++) {
+                        const type = this.grid[row][col].type;
+                        let count = 1;
+                        let matchCells = [{ row, col }];
+
+                        for (let k = row + 1; k < this.gridSize; k++) {
+                            if (this.grid[k][col].type === type) {
+                                count++;
+                                matchCells.push({ row: k, col });
+                            } else {
+                                break;
+                            }
+                        }
+
+                        if (count >= 3) {
+                            matches.push({
+                                cells: matchCells,
+                                type: type,
+                                size: count,
+                                direction: 'vertical'
+                            });
+                            matchCells.forEach(cell => matched.add(`${cell.row},${cell.col}`));
+                        }
+                    }
+                }
+
+                return matches;
+            }
+
+            async processMatches() {
+                let matches = this.findMatches();
+                this.comboCount = 0;
+
+                while (matches.length > 0) {
+                    this.comboCount++;
+
+                    // Apply compound abilities and calculate score
+                    for (const match of matches) {
+                        await this.applyCompoundAbility(match);
+                        this.addScore(match.size * 100 * this.comboCount * this.scoreMultiplier);
+                    }
+
+                    // Create particles
+                    for (const match of matches) {
+                        for (const cell of match.cells) {
+                            this.createMatchParticles(cell.row, cell.col, match.type);
+                        }
+                    }
+
+                    // Update multiplier
+                    if (this.multiplierMoves > 0) {
+                        this.multiplierMoves--;
+                        if (this.multiplierMoves === 0) {
+                            this.scoreMultiplier = 1;
+                        }
+                    }
+
+                    // Clear matched compounds
+                    for (const match of matches) {
+                        for (const cell of match.cells) {
+                            this.grid[cell.row][cell.col] = null;
+                        }
+                    }
+
+                    await this.delay(300);
+
+                    // Apply gravity
+                    await this.applyGravity();
+
+                    // Check for new matches
+                    matches = this.findMatches();
+                }
+
+                if (this.comboCount > 1) {
+                    this.showComboText(this.comboCount);
+                }
+            }
+
+            async applyCompoundAbility(match) {
+                const { type, size, cells } = match;
+
+                switch (type) {
+                    case 'RDX':
+                        if (size === 4) {
+                            // Line clear
+                            const direction = match.direction;
+                            const centerCell = cells[Math.floor(cells.length / 2)];
+                            if (direction === 'horizontal') {
+                                for (let col = 0; col < this.gridSize; col++) {
+                                    if (this.grid[centerCell.row][col]) {
+                                        this.createExplosionParticles(centerCell.row, col);
+                                        this.grid[centerCell.row][col] = null;
+                                    }
+                                }
+                            } else {
+                                for (let row = 0; row < this.gridSize; row++) {
+                                    if (this.grid[row][centerCell.col]) {
+                                        this.createExplosionParticles(row, centerCell.col);
+                                        this.grid[row][centerCell.col] = null;
+                                    }
+                                }
+                            }
+                        } else if (size >= 5) {
+                            // Cross pattern
+                            const centerCell = cells[Math.floor(cells.length / 2)];
+                            for (let col = 0; col < this.gridSize; col++) {
+                                if (this.grid[centerCell.row][col]) {
+                                    this.createExplosionParticles(centerCell.row, col);
+                                    this.grid[centerCell.row][col] = null;
+                                }
+                            }
+                            for (let row = 0; row < this.gridSize; row++) {
+                                if (this.grid[row][centerCell.col]) {
+                                    this.createExplosionParticles(row, centerCell.col);
+                                    this.grid[row][centerCell.col] = null;
+                                }
+                            }
+                        }
+                        break;
+
+                    case 'HMX':
+                        if (size >= 3) {
+                            // Trigger adjacent
+                            const centerCell = cells[Math.floor(cells.length / 2)];
+                            const radius = size >= 4 ? 2 : 1;
+
+                            for (let dr = -radius; dr <= radius; dr++) {
+                                for (let dc = -radius; dc <= radius; dc++) {
+                                    const newRow = centerCell.row + dr;
+                                    const newCol = centerCell.col + dc;
+
+                                    if (newRow >= 0 && newRow < this.gridSize &&
+                                        newCol >= 0 && newCol < this.gridSize) {
+                                        if (this.grid[newRow][newCol]) {
+                                            this.createShockwaveParticles(newRow, newCol);
+                                            this.grid[newRow][newCol] = null;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        break;
+
+                    case 'NTO':
+                        // Apply multiplier
+                        if (size === 3) {
+                            this.scoreMultiplier = 2;
+                            this.multiplierMoves = 1;
+                        } else if (size === 4) {
+                            this.scoreMultiplier = 3;
+                            this.multiplierMoves = 2;
+                        } else if (size >= 5) {
+                            this.scoreMultiplier = 5;
+                            this.multiplierMoves = 3;
+                        }
+                        this.showMultiplierText();
+                        break;
+
+                    case 'MCX':
+                        // Transform adjacent
+                        const centerCell = cells[Math.floor(cells.length / 2)];
+                        const transformCount = size >= 4 ? 8 : 1;
+                        const adjacentCells = this.getAdjacentCells(centerCell.row, centerCell.col);
+
+                        for (let i = 0; i < Math.min(transformCount, adjacentCells.length); i++) {
+                            const cell = adjacentCells[i];
+                            if (this.grid[cell.row][cell.col]) {
+                                const types = Object.keys(this.compoundTypes).filter(t => t !== 'MCX');
+                                const newType = types[Math.floor(Math.random() * types.length)];
+                                this.grid[cell.row][cell.col].type = newType;
+                                this.createTransformParticles(cell.row, cell.col);
+                            }
+                        }
+                        break;
+                }
+            }
+
+            getAdjacentCells(row, col) {
+                const cells = [];
+                const directions = [
+                    [-1, 0], [1, 0], [0, -1], [0, 1],
+                    [-1, -1], [-1, 1], [1, -1], [1, 1]
+                ];
+
+                for (const [dr, dc] of directions) {
+                    const newRow = row + dr;
+                    const newCol = col + dc;
+                    if (newRow >= 0 && newRow < this.gridSize &&
+                        newCol >= 0 && newCol < this.gridSize) {
+                        cells.push({ row: newRow, col: newCol });
+                    }
+                }
+
+                return cells;
+            }
+
+            async applyGravity() {
+                let moved = false;
+
+                // Move compounds down
+                for (let col = 0; col < this.gridSize; col++) {
+                    let writePos = this.gridSize - 1;
+
+                    for (let row = this.gridSize - 1; row >= 0; row--) {
+                        if (this.grid[row][col] !== null) {
+                            if (row !== writePos) {
+                                this.grid[writePos][col] = this.grid[row][col];
+                                this.grid[writePos][col].row = writePos;
+                                this.grid[writePos][col].targetY = writePos * this.cellSize;
+                                this.grid[row][col] = null;
+                                moved = true;
+                            }
+                            writePos--;
+                        }
+                    }
+
+                    // Fill empty spaces at top
+                    for (let row = writePos; row >= 0; row--) {
+                        this.grid[row][col] = this.createRandomCompound(row, col);
+                        this.grid[row][col].y = -this.cellSize * (writePos - row + 1);
+                        this.grid[row][col].targetY = row * this.cellSize;
+                        moved = true;
+                    }
+                }
+
+                if (moved) {
+                    await this.delay(400);
+                }
+            }
+
+            createMatchParticles(row, col, type) {
+                const compound = this.compoundTypes[type];
+                const centerX = col * this.cellSize + this.cellSize / 2;
+                const centerY = row * this.cellSize + this.cellSize / 2;
+
+                for (let i = 0; i < 20; i++) {
+                    const angle = (Math.PI * 2 * i) / 20;
+                    const speed = 2 + Math.random() * 3;
+                    this.particles.push({
+                        x: centerX,
+                        y: centerY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        life: 1,
+                        decay: 0.02,
+                        color: compound.color,
+                        size: 3 + Math.random() * 3
+                    });
+                }
+            }
+
+            createExplosionParticles(row, col) {
+                const centerX = col * this.cellSize + this.cellSize / 2;
+                const centerY = row * this.cellSize + this.cellSize / 2;
+
+                for (let i = 0; i < 15; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 3 + Math.random() * 4;
+                    this.particles.push({
+                        x: centerX,
+                        y: centerY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        life: 1,
+                        decay: 0.025,
+                        color: '#FF4500',
+                        size: 4 + Math.random() * 4
+                    });
+                }
+            }
+
+            createShockwaveParticles(row, col) {
+                const centerX = col * this.cellSize + this.cellSize / 2;
+                const centerY = row * this.cellSize + this.cellSize / 2;
+
+                for (let i = 0; i < 12; i++) {
+                    const angle = (Math.PI * 2 * i) / 12;
+                    const speed = 2.5 + Math.random() * 2.5;
+                    this.particles.push({
+                        x: centerX,
+                        y: centerY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        life: 1,
+                        decay: 0.02,
+                        color: '#1E90FF',
+                        size: 3 + Math.random() * 3
+                    });
+                }
+            }
+
+            createTransformParticles(row, col) {
+                const centerX = col * this.cellSize + this.cellSize / 2;
+                const centerY = row * this.cellSize + this.cellSize / 2;
+
+                for (let i = 0; i < 10; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 1 + Math.random() * 2;
+                    this.particles.push({
+                        x: centerX,
+                        y: centerY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        life: 1,
+                        decay: 0.015,
+                        color: '#9370DB',
+                        size: 2 + Math.random() * 2
+                    });
+                }
+            }
+
+            showComboText(combo) {
+                const text = `${combo}x COMBO!`;
+                this.animations.push({
+                    type: 'text',
+                    text: text,
+                    x: this.canvas.width / 2,
+                    y: this.canvas.height / 2,
+                    life: 1,
+                    decay: 0.01,
+                    scale: 2,
+                    color: '#16f4d0'
+                });
+            }
+
+            showMultiplierText() {
+                const text = `${this.scoreMultiplier}x MULTIPLIER!`;
+                this.animations.push({
+                    type: 'text',
+                    text: text,
+                    x: this.canvas.width / 2,
+                    y: this.canvas.height / 3,
+                    life: 1,
+                    decay: 0.015,
+                    scale: 1.5,
+                    color: '#32CD32'
+                });
+            }
+
+            addScore(points) {
+                this.score += Math.floor(points);
+                this.objective.current = this.score;
+                this.updateUI();
+            }
+
+            updateUI() {
+                document.getElementById('levelNumber').textContent = this.level;
+                document.getElementById('movesLeft').textContent = this.moves;
+                document.getElementById('score').textContent = this.score;
+                document.getElementById('objectiveText').textContent =
+                    `Score ${this.objective.target} points (${this.objective.current}/${this.objective.target})`;
+            }
+
+            checkGameEnd() {
+                if (this.objective.current >= this.objective.target) {
+                    this.levelComplete();
+                } else if (this.moves <= 0) {
+                    alert('No more moves! Try again.');
+                    this.resetLevel();
+                }
+            }
+
+            levelComplete() {
+                const stars = this.calculateStars();
+                document.getElementById('finalScore').textContent = this.score;
+                document.getElementById('starsEarned').textContent = '⭐'.repeat(stars);
+                document.getElementById('levelComplete').style.display = 'block';
+            }
+
+            calculateStars() {
+                const percent = (this.objective.current / this.objective.target) * 100;
+                if (percent >= 150) return 3;
+                if (percent >= 120) return 2;
+                return 1;
+            }
+
+            nextLevel() {
+                document.getElementById('levelComplete').style.display = 'none';
+                this.level++;
+                this.score = 0;
+                this.moves = 30;
+                this.objective.target = Math.floor(this.objective.target * 1.3);
+                this.objective.current = 0;
+                this.scoreMultiplier = 1;
+                this.multiplierMoves = 0;
+                this.initializeGame();
+            }
+
+            resetLevel() {
+                this.score = 0;
+                this.moves = 30;
+                this.objective.current = 0;
+                this.scoreMultiplier = 1;
+                this.multiplierMoves = 0;
+                this.initializeGame();
+            }
+
+            useHammer() {
+                if (this.hammerUses <= 0 || this.isAnimating) {
+                    alert('No hammers left!');
+                    return;
+                }
+                alert('Click a compound to remove it!');
+                // Simplified - in full version, would enter hammer mode
+            }
+
+            useShuffle() {
+                if (this.shuffleUses <= 0 || this.isAnimating) {
+                    alert('No shuffles left!');
+                    return;
+                }
+
+                this.shuffleUses--;
+
+                // Shuffle the grid
+                const allCompounds = [];
+                for (let row = 0; row < this.gridSize; row++) {
+                    for (let col = 0; col < this.gridSize; col++) {
+                        if (this.grid[row][col]) {
+                            allCompounds.push(this.grid[row][col].type);
+                        }
+                    }
+                }
+
+                // Fisher-Yates shuffle
+                for (let i = allCompounds.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [allCompounds[i], allCompounds[j]] = [allCompounds[j], allCompounds[i]];
+                }
+
+                let index = 0;
+                for (let row = 0; row < this.gridSize; row++) {
+                    for (let col = 0; col < this.gridSize; col++) {
+                        if (this.grid[row][col]) {
+                            this.grid[row][col].type = allCompounds[index++];
+                        }
+                    }
+                }
+            }
+
+            closeTutorial() {
+                document.getElementById('tutorial').style.display = 'none';
+            }
+
+            gameLoop() {
+                this.update();
+                this.render();
+                requestAnimationFrame(() => this.gameLoop());
+            }
+
+            update() {
+                // Update compound positions (smooth movement)
+                for (let row = 0; row < this.gridSize; row++) {
+                    for (let col = 0; col < this.gridSize; col++) {
+                        const compound = this.grid[row][col];
+                        if (compound) {
+                            // Smooth position interpolation
+                            compound.x += (compound.targetX - compound.x) * 0.2;
+                            compound.y += (compound.targetY - compound.y) * 0.2;
+
+                            // Pulse animation
+                            compound.pulsePhase += 0.05;
+                        }
+                    }
+                }
+
+                // Update particles
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life -= p.decay;
+
+                    if (p.life <= 0) {
+                        this.particles.splice(i, 1);
+                    }
+                }
+
+                // Update animations
+                for (let i = this.animations.length - 1; i >= 0; i--) {
+                    const a = this.animations[i];
+                    a.life -= a.decay;
+                    a.y -= 1;
+
+                    if (a.life <= 0) {
+                        this.animations.splice(i, 1);
+                    }
+                }
+            }
+
+            render() {
+                // Clear canvas
+                this.ctx.fillStyle = '#0a0a15';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Draw grid lines
+                this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+                this.ctx.lineWidth = 1;
+                for (let i = 0; i <= this.gridSize; i++) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(i * this.cellSize, 0);
+                    this.ctx.lineTo(i * this.cellSize, this.canvas.height);
+                    this.ctx.stroke();
+
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(0, i * this.cellSize);
+                    this.ctx.lineTo(this.canvas.width, i * this.cellSize);
+                    this.ctx.stroke();
+                }
+
+                // Draw compounds
+                for (let row = 0; row < this.gridSize; row++) {
+                    for (let col = 0; col < this.gridSize; col++) {
+                        const compound = this.grid[row][col];
+                        if (compound) {
+                            this.drawCompound(compound);
+                        }
+                    }
+                }
+
+                // Draw selected cell highlight
+                if (this.selectedCell) {
+                    const { row, col } = this.selectedCell;
+                    this.ctx.strokeStyle = '#16f4d0';
+                    this.ctx.lineWidth = 3;
+                    this.ctx.strokeRect(
+                        col * this.cellSize + 2,
+                        row * this.cellSize + 2,
+                        this.cellSize - 4,
+                        this.cellSize - 4
+                    );
+                }
+
+                // Draw particles
+                for (const p of this.particles) {
+                    this.ctx.globalAlpha = p.life;
+                    this.ctx.fillStyle = p.color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    this.ctx.fill();
+                }
+                this.ctx.globalAlpha = 1;
+
+                // Draw animations
+                for (const a of this.animations) {
+                    if (a.type === 'text') {
+                        this.ctx.globalAlpha = a.life;
+                        this.ctx.font = `bold ${40 * a.scale}px Arial`;
+                        this.ctx.fillStyle = a.color;
+                        this.ctx.textAlign = 'center';
+                        this.ctx.textBaseline = 'middle';
+                        this.ctx.fillText(a.text, a.x, a.y);
+                    }
+                }
+                this.ctx.globalAlpha = 1;
+            }
+
+            drawCompound(compound) {
+                const compoundType = this.compoundTypes[compound.type];
+                const centerX = compound.x + this.cellSize / 2;
+                const centerY = compound.y + this.cellSize / 2;
+                const radius = 28;
+
+                // Pulse effect
+                const pulse = Math.sin(compound.pulsePhase) * 0.1 + 1;
+                const adjustedRadius = radius * pulse;
+
+                // Glow effect
+                const gradient = this.ctx.createRadialGradient(
+                    centerX, centerY, 0,
+                    centerX, centerY, adjustedRadius * 1.5
+                );
+                gradient.addColorStop(0, compoundType.color);
+                gradient.addColorStop(0.6, compoundType.glow);
+                gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+                this.ctx.globalAlpha = 0.3;
+                this.ctx.fillStyle = gradient;
+                this.ctx.beginPath();
+                this.ctx.arc(centerX, centerY, adjustedRadius * 1.5, 0, Math.PI * 2);
+                this.ctx.fill();
+                this.ctx.globalAlpha = 1;
+
+                // Main compound circle
+                this.ctx.fillStyle = compoundType.color;
+                this.ctx.beginPath();
+                this.ctx.arc(centerX, centerY, adjustedRadius, 0, Math.PI * 2);
+                this.ctx.fill();
+
+                // Inner glow
+                const innerGradient = this.ctx.createRadialGradient(
+                    centerX, centerY, 0,
+                    centerX, centerY, adjustedRadius
+                );
+                innerGradient.addColorStop(0, 'rgba(255, 255, 255, 0.6)');
+                innerGradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.2)');
+                innerGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+                this.ctx.fillStyle = innerGradient;
+                this.ctx.beginPath();
+                this.ctx.arc(centerX, centerY, adjustedRadius, 0, Math.PI * 2);
+                this.ctx.fill();
+
+                // Draw compound label
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.font = 'bold 14px Arial';
+                this.ctx.textAlign = 'center';
+                this.ctx.textBaseline = 'middle';
+                this.ctx.fillText(compound.type, centerX, centerY);
+
+                // Draw molecular pattern
+                this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+                this.ctx.lineWidth = 2;
+                for (let i = 0; i < 3; i++) {
+                    const angle = (i * Math.PI * 2) / 3;
+                    const x1 = centerX;
+                    const y1 = centerY;
+                    const x2 = centerX + Math.cos(angle) * 15;
+                    const y2 = centerY + Math.sin(angle) * 15;
+
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x1, y1);
+                    this.ctx.lineTo(x2, y2);
+                    this.ctx.stroke();
+
+                    this.ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                    this.ctx.beginPath();
+                    this.ctx.arc(x2, y2, 3, 0, Math.PI * 2);
+                    this.ctx.fill();
+                }
+            }
+
+            easeInOutQuad(t) {
+                return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // Start the game
+        let game;
+        window.addEventListener('load', () => {
+            game = new ChainReactionGame();
+        });
+    </script>
+</body>
+</html>
